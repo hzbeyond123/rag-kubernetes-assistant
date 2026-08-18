@@ -29,7 +29,7 @@ client = chromadb.PersistentClient(
 )
 
 collection = client.get_collection(
-    "documents_chunked"
+    "documents_pdf"
 )
 
 
@@ -39,7 +39,7 @@ collection = client.get_collection(
 
 DISTANCE_THRESHOLD = 0.7
 
-INITIAL_TOP_K = 5
+INITIAL_TOP_K = 10
 
 FINAL_TOP_K = 3
 
@@ -102,9 +102,36 @@ while True:
         distances
     ):
 
+        source = meta.get(
+            "source",
+            "unknown"
+        )
+
+        chunk_id = meta.get(
+            "chunk_id",
+            "unknown"
+        )
+
+        page = meta.get(
+            "page"
+        )
+
+        if page is not None:
+
+            location = (
+                f"Page {page} | "
+                f"Chunk {chunk_id}"
+            )
+
+        else:
+
+            location = (
+                f"Chunk {chunk_id}"
+            )
+
         print(
-            f"{meta['source']} | "
-            f"Chunk {meta['chunk_id']} | "
+            f"{source} | "
+            f"{location} | "
             f"Distance: {distance:.4f}"
         )
 
@@ -126,6 +153,15 @@ while True:
             filtered.append(
                 (doc, meta, distance)
             )
+
+
+    print(
+        f"\nRetrieved: {len(documents)}"
+    )
+
+    print(
+        f"After filtering: {len(filtered)}"
+    )
 
 
     if not filtered:
@@ -211,6 +247,12 @@ while True:
             f"SOURCE: {meta['source']}"
         )
 
+        if meta.get("page") is not None:
+
+            print(
+                f"PAGE: {meta['page']}"
+            )
+
         print(
             f"CHUNK: {meta['chunk_id']}"
         )
@@ -236,10 +278,37 @@ while True:
 
     for doc, meta, distance, score in final_results:
 
+        source = meta.get(
+            "source",
+            "unknown"
+        )
+
+        page = meta.get(
+            "page"
+        )
+
+        chunk_id = meta.get(
+            "chunk_id",
+            "unknown"
+        )
+
+        if page is not None:
+
+            location = (
+                f"Page: {page}\n"
+                f"Chunk: {chunk_id}"
+            )
+
+        else:
+
+            location = (
+                f"Chunk: {chunk_id}"
+            )
+
         context_parts.append(
             f"""
-SOURCE: {meta['source']}
-CHUNK: {meta['chunk_id']}
+SOURCE: {source}
+{location}
 
 CONTENT:
 {doc}
@@ -257,7 +326,7 @@ CONTENT:
     # ==========================
 
     prompt = f"""
-You are a Kubernetes technical assistant.
+You are a technical knowledge assistant.
 
 Answer the user's question using ONLY the
 information provided in the context.
@@ -335,8 +404,33 @@ Answer:
 
     for doc, meta, distance, score in final_results:
 
-        print(
-            f"- {meta['source']} | "
-            f"Chunk {meta['chunk_id']} | "
-            f"Reranker Score: {score:.4f}"
+        source = meta.get(
+            "source",
+            "unknown"
         )
+
+        chunk_id = meta.get(
+            "chunk_id",
+            "unknown"
+        )
+
+        page = meta.get(
+            "page"
+        )
+
+        if page is not None:
+
+            print(
+                f"- {source} | "
+                f"Page {page} | "
+                f"Chunk {chunk_id} | "
+                f"Reranker Score: {score:.4f}"
+            )
+
+        else:
+
+            print(
+                f"- {source} | "
+                f"Chunk {chunk_id} | "
+                f"Reranker Score: {score:.4f}"
+            )
