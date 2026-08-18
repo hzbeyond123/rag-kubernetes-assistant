@@ -1,0 +1,41 @@
+Kubernetes Pod Troubleshooting
+
+A Pod is the smallest deployable unit in Kubernetes.
+
+To troubleshoot a Pod, first check the Pod status:
+
+kubectl get pods
+
+To get detailed information about a Pod:
+
+kubectl describe pod <pod-name>
+
+To view the logs of a container:
+
+kubectl logs <pod-name>
+
+If a Pod has multiple containers, specify the container:
+
+kubectl logs <pod-name> -c <container-name>
+
+To view recent Kubernetes events:
+
+kubectl get events
+
+Common Pod problems include CrashLoopBackOff, ImagePullBackOff, ErrImagePull, and Pending.
+
+CrashLoopBackOff means that a container starts and then repeatedly crashes.
+
+ImagePullBackOff means Kubernetes is unable to pull the required container image.
+
+When troubleshooting a crashed container, check the container logs first:
+
+kubectl logs <pod-name>
+
+If the container has restarted, check the previous container logs:
+
+kubectl logs <pod-name> --previous
+
+You can also inspect the Pod events:
+
+kubectl describe pod <pod-name>

@@ -1,0 +1,27 @@
+Kubernetes Logs
+
+The kubectl logs command is used to retrieve logs from a container running inside a Kubernetes Pod.
+
+Basic command:
+
+kubectl logs <pod-name>
+
+For a Pod with multiple containers:
+
+kubectl logs <pod-name> -c <container-name>
+
+To view logs from the previous instance of a container:
+
+kubectl logs <pod-name> --previous
+
+The --previous option is particularly useful when a container has crashed and restarted.
+
+To follow logs in real time:
+
+kubectl logs -f <pod-name>
+
+To show timestamps:
+
+kubectl logs --timestamps <pod-name>
+
+When troubleshooting application crashes, logs are often the first source of information to inspect.
